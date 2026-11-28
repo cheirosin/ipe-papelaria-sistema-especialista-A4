@@ -1,0 +1,266 @@
+{
+  "perguntas": {
+    "problema": [
+      "Qual é o motivo do contato?",
+      [
+        "entrega",
+        "produto",
+        "cobrança"
+      ]
+    ],
+    "situacao": [
+      "Qual situação aparece no pedido?",
+      [
+        "aguardando envio",
+        "em transporte",
+        "entregue",
+        "cancelado"
+      ]
+    ],
+    "prazo": [
+      "O prazo prometido já passou?",
+      [
+        "sim",
+        "não"
+      ]
+    ],
+    "recebido": [
+      "O cliente recebeu o pacote?",
+      [
+        "sim",
+        "não"
+      ]
+    ],
+    "produto": [
+      "O que o cliente observou no produto?",
+      [
+        "avariado",
+        "item incorreto",
+        "item faltante"
+      ]
+    ],
+    "pagamento": [
+      "Qual ocorrência aparece no pagamento?",
+      [
+        "duas cobranças confirmadas",
+        "uma cobrança pendente",
+        "estorno pendente"
+      ]
+    ]
+  },
+  "regras": [
+    {
+      "id": "R01",
+      "se": [
+        "problema=entrega",
+        "situacao=aguardando envio"
+      ],
+      "entao": "etapa=expedição"
+    },
+    {
+      "id": "R02",
+      "se": [
+        "problema=entrega",
+        "situacao=em transporte"
+      ],
+      "entao": "etapa=transporte"
+    },
+    {
+      "id": "R03",
+      "se": [
+        "problema=entrega",
+        "situacao=entregue"
+      ],
+      "entao": "etapa=baixa de entrega"
+    },
+    {
+      "id": "R04",
+      "se": [
+        "problema=entrega",
+        "situacao=cancelado"
+      ],
+      "entao": "etapa=cancelamento"
+    },
+    {
+      "id": "R05",
+      "se": [
+        "problema=entrega",
+        "prazo=sim"
+      ],
+      "entao": "prazo analisado=vencido"
+    },
+    {
+      "id": "R06",
+      "se": [
+        "problema=entrega",
+        "prazo=não"
+      ],
+      "entao": "prazo analisado=vigente"
+    },
+    {
+      "id": "R07",
+      "se": [
+        "etapa=expedição",
+        "prazo analisado=vencido",
+        "recebido=não"
+      ],
+      "entao": "ação=Acionar o estoque para localizar o pedido e informar uma nova previsão."
+    },
+    {
+      "id": "R08",
+      "se": [
+        "etapa=expedição",
+        "prazo analisado=vigente",
+        "recebido=não"
+      ],
+      "entao": "ação=Informar o prazo combinado e acompanhar a expedição."
+    },
+    {
+      "id": "R09",
+      "se": [
+        "etapa=transporte",
+        "prazo analisado=vencido",
+        "recebido=não"
+      ],
+      "entao": "ação=Abrir ocorrência de atraso com a transportadora e solicitar previsão."
+    },
+    {
+      "id": "R10",
+      "se": [
+        "etapa=transporte",
+        "prazo analisado=vigente",
+        "recebido=não"
+      ],
+      "entao": "ação=Compartilhar o rastreio e acompanhar até o prazo combinado."
+    },
+    {
+      "id": "R11",
+      "se": [
+        "etapa=baixa de entrega",
+        "recebido=não"
+      ],
+      "entao": "ação=Solicitar à transportadora o comprovante e conferir o recebedor com o cliente."
+    },
+    {
+      "id": "R12",
+      "se": [
+        "etapa=baixa de entrega",
+        "recebido=sim"
+      ],
+      "entao": "ação=Confirmar o recebimento com o cliente e encerrar a consulta de entrega."
+    },
+    {
+      "id": "R13",
+      "se": [
+        "etapa=cancelamento"
+      ],
+      "entao": "ação=Encaminhar ao pós-venda para conferir o motivo do cancelamento."
+    },
+    {
+      "id": "R14",
+      "se": [
+        "etapa=transporte",
+        "recebido=sim"
+      ],
+      "entao": "ação=Encaminhar à logística para conciliar o rastreio com o recebimento informado."
+    },
+    {
+      "id": "R15",
+      "se": [
+        "etapa=expedição",
+        "recebido=sim"
+      ],
+      "entao": "ação=Encaminhar à logística para conciliar o rastreio com o recebimento informado."
+    },
+    {
+      "id": "R16",
+      "se": [
+        "problema=produto",
+        "produto=avariado"
+      ],
+      "entao": "ocorrência=avariado"
+    },
+    {
+      "id": "R17",
+      "se": [
+        "ocorrência=avariado"
+      ],
+      "entao": "ação=Registrar a avaria e encaminhar fotos e número do pedido ao pós-venda."
+    },
+    {
+      "id": "R18",
+      "se": [
+        "problema=produto",
+        "produto=item incorreto"
+      ],
+      "entao": "ocorrência=item incorreto"
+    },
+    {
+      "id": "R19",
+      "se": [
+        "ocorrência=item incorreto"
+      ],
+      "entao": "ação=Conferir o código do item recebido e abrir solicitação de troca."
+    },
+    {
+      "id": "R20",
+      "se": [
+        "problema=produto",
+        "produto=item faltante"
+      ],
+      "entao": "ocorrência=item faltante"
+    },
+    {
+      "id": "R21",
+      "se": [
+        "ocorrência=item faltante"
+      ],
+      "entao": "ação=Conferir a lista de volumes da nota e verificar se há uma segunda remessa."
+    },
+    {
+      "id": "R22",
+      "se": [
+        "problema=cobrança",
+        "pagamento=duas cobranças confirmadas"
+      ],
+      "entao": "análise financeira=duas cobranças confirmadas"
+    },
+    {
+      "id": "R23",
+      "se": [
+        "análise financeira=duas cobranças confirmadas"
+      ],
+      "entao": "ação=Encaminhar os dois identificadores de transação ao financeiro para conciliação."
+    },
+    {
+      "id": "R24",
+      "se": [
+        "problema=cobrança",
+        "pagamento=uma cobrança pendente"
+      ],
+      "entao": "análise financeira=uma cobrança pendente"
+    },
+    {
+      "id": "R25",
+      "se": [
+        "análise financeira=uma cobrança pendente"
+      ],
+      "entao": "ação=Conferir a confirmação do provedor antes de orientar novo pagamento."
+    },
+    {
+      "id": "R26",
+      "se": [
+        "problema=cobrança",
+        "pagamento=estorno pendente"
+      ],
+      "entao": "análise financeira=estorno pendente"
+    },
+    {
+      "id": "R27",
+      "se": [
+        "análise financeira=estorno pendente"
+      ],
+      "entao": "ação=Localizar o protocolo de estorno e solicitar ao financeiro a atualização do status."
+    }
+  ]
+}
